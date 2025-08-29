@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Bảng điểm Pickleball tùy chỉnh</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to right, #1f1c2c, #928dab);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .scoreboard {
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 15px;
+      background-color: rgba(0,0,0,0.6);
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+
+    .team {
+      background-color: #333;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .team-name {
+      font-size: 28px;
+      font-weight: bold;
+      background-color: #444;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: text;
+      margin-bottom: 10px;
+      color: white;
+    }
+
+    .serve-icons {
+      font-size: 28px;
+      margin: 5px;
+      height: 40px;
+    }
+
+    .score {
+      font-size: 60px;
+      margin: 10px;
+      font-weight: bold;
+      padding: 10px;
+      border-radius: 10px;
+      background-color: #222;
+      color: #fff;
+    }
+
+    .controls button {
+      font-size: 24px;
+      margin: 5px;
+      padding: 8px 20px;
+      border-radius: 8px;
+      background-color: #555;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      background-color: #777;
+    }
+
+    .settings {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    select, input[type="color"] {
+      margin: 5px;
+      padding: 5px;
+      font-size: 16px;
+      border-radius: 5px;
+    }
+
+    .reset, .switch-serve {
+      font-size: 20px;
+      padding: 10px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .reset {
+      background-color: crimson;
+      color: white;
+    }
+
+    .switch-serve {
+      background-color: #2e8b57;
+      color: white;
+    }
+
+    .reset:hover {
+      background-color: darkred;
+    }
+
+    .switch-serve:hover {
+      background-color: #3cb371;
+    }
+  </style>
+</head>
+<body>
+  <div class="scoreboard">
+    <div class="team" id="teamA">
+      <div class="team-name" id="nameA" contenteditable="true">Đội A</div>
+      <div class="serve-icons" id="serveA"></div>
+      <div class="score" id="scoreA">0</div>
+      <div class="controls">
+        <button onclick="changeScore('A', 1)">+</button>
+        <button onclick="changeScore('A', -1)">−</button>
+      </div>
+    </div>
+
+    <div class="team" id="teamB">
+      <div class="team-name" id="nameB" contenteditable="true">Đội B</div>
+      <div class="serve-icons" id="serveB"></div>
+      <div class="score" id="scoreB">0</div>
+      <div class="controls">
+        <button onclick="changeScore('B', 1)">+</button>
+        <button onclick="changeScore('B', -1)">−</button>
+      </div>
+    </div>
+
+    <div class="settings">
+      <label>Chế độ chơi:</label>
+      <select onchange="toggleMode(this.value)">
+        <option value="single">Đánh đơn</option>
+        <option value="double">Đánh đôi</option>
+      </select><br>
+
+      <label>Màu ô điểm:</label>
+      <input type="color" onchange="updateStyle('score-bg', this.value)">
+      <label>Màu chữ điểm:</label>
+      <input type="color" onchange="updateStyle('score-text', this.value)"><br>
+
+      <label>Màu ô tên đội:</label>
+      <input type="color" onchange="updateStyle('name-bg', this.value)">
+      <label>Màu chữ tên đội:</label>
+      <input type="color" onchange="updateStyle('name-text', this.value)"><br>
+
+      <label>Font chữ:</label>
+      <select onchange="updateFont(this.value)">
+        <option value="Arial">Arial</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Tahoma">Tahoma</option>
+      </select>
+    </div>
+
+    <button class="switch-serve" onclick="switchServe()">🔁 Chuyển lượt giao</button>
+    <button class="reset" onclick="resetScores()">🔄 Reset điểm</button>
+  </div>
+
+  <script>
+    let scores = { A: 0, B: 0 };
+    let serveTeam = 'A';
+    let serveTurn = 1;
+    let mode = 'single';
+
+    function changeScore(team, delta) {
+      scores[team] = Math.max(0, scores[team] + delta);
+      document.getElementById(`score${team}`).textContent = scores[team];
+    }
+
+    function resetScores() {
+      scores = { A: 0, B: 0 };
+      document.getElementById('scoreA').textContent = 0;
+      document.getElementById('scoreB').textContent = 0;
+    }
+
+    function toggleMode(selectedMode) {
+      mode = selectedMode;
+      updateServeIcons();
+    }
+
+    function switchServe() {
+      if (serveTurn === 1) {
+        serveTurn = 2;
+      } else {
+        serveTurn = 1;
+        serveTeam = serveTeam === 'A' ? 'B' : 'A';
+      }
+      updateServeIcons();
+    }
+
+    function updateServeIcons() {
+      const icon = serveTurn === 1 ? '🎾' : '🎾🎾';
+      document.getElementById('serveA').textContent = serveTeam === 'A' ? icon : '';
+      document.getElementById('serveB').textContent = serveTeam === 'B' ? icon : '';
+    }
+
+    function updateStyle(type, value) {
+      if (type === 'score-bg') {
+        document.querySelectorAll('.score').forEach(el => el.style.backgroundColor = value);
+      } else if (type === 'score-text') {
+        document.querySelectorAll('.score').forEach(el => el.style.color = value);
+      } else if (type === 'name-bg') {
+        document.querySelectorAll('.team-name').forEach(el => el.style.backgroundColor = value);
+      } else if (type === 'name-text') {
+        document.querySelectorAll('.team-name').forEach(el => el.style.color = value);
+      }
+    }
+
+    function updateFont(font) {
+      document.body.style.fontFamily = font;
+    }
+
+    updateServeIcons();
+  </script>
+</body>
+</html>
