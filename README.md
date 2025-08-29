@@ -1,0 +1,2 @@
+# -SCOREq
+Bảng điểm
